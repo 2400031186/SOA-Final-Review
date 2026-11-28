@@ -1,0 +1,52 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    loadbalancer:
+      cache:
+        enabled: false
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: user-api
+              uri: lb://user-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+            - id: subscription-api
+              uri: lb://subscription-service
+              predicates:
+                - Path=/api/plans,/api/plans/**,/api/subscriptions,/api/subscriptions/**
+            - id: user-docs
+              uri: lb://user-service
+              predicates:
+                - Path=/openapi/users
+              filters:
+                - SetPath=/v3/api-docs
+            - id: subscription-docs
+              uri: lb://subscription-service
+              predicates:
+                - Path=/openapi/subscriptions
+              filters:
+                - SetPath=/v3/api-docs
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    urls:
+      - name: Users
+        url: /openapi/users
+      - name: Subscriptions
+        url: /openapi/subscriptions
+    urls-primary-name: Users
+eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${RF_EUREKA_URL:http://127.0.0.1:8761/eureka/}

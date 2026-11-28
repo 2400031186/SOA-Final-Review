@@ -1,0 +1,12 @@
+{
+  "name": "recurringflex-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node frontend/server.mjs",
+    "start": "node frontend/server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

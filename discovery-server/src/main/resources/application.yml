@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8761
+spring:
+  application:
+    name: discovery-server
+eureka:
+  server:
+    use-read-only-response-cache: false
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+  client:
+    register-with-eureka: false
+    fetch-registry: false

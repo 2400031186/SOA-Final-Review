@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "RecurringFlex 200 OK Demo",
+    "description": "Run these requests in order to demonstrate gateway health, login, a user profile, subscription plans, and subscriptions. Set demoEmail and demoPassword to the credentials of a RecurringFlex account before running. The login request captures an access token for the protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "demoEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "demoPassword",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "secret"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Gateway Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Gateway reports UP', function () {",
+              "    pm.expect(pm.response.json().status).to.equal('UP');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/actuator/health",
+        "description": "Shows that the local API gateway is running."
+      }
+    },
+    {
+      "name": "02 Login",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('accessToken');",
+              "const email = pm.variables.get('demoEmail');",
+              "const password = pm.variables.get('demoPassword');",
+              "if (!email || !password) throw new Error('Set demoEmail and demoPassword before sending Login.');",
+              "pm.request.body.update(JSON.stringify({ email, password }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const token = pm.response.json().accessToken;",
+              "pm.test('Login returns an access token', function () {",
+              "    pm.expect(typeof token === 'string' && token.length > 0).to.equal(true);",
+              "});",
+              "if (pm.response.code === 200 && typeof token === 'string' && token) {",
+              "    pm.collectionVariables.set('accessToken', token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Authenticates a RecurringFlex account and captures the bearer token."
+      }
+    },
+    {
+      "name": "03 My Profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Profile returns a user ID and role', function () {",
+              "    const profile = pm.response.json();",
+              "    pm.expect(profile.id).to.be.a('string').and.not.empty;",
+              "    pm.expect(profile.role).to.be.oneOf(['USER', 'ADMIN']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/me",
+        "description": "Reads the authenticated account from the User Service."
+      }
+    },
+    {
+      "name": "04 Available Plans",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Plans are returned as a JSON array', function () {",
+              "    const plans = pm.response.json();",
+              "    pm.expect(plans).to.be.an('array');",
+              "    for (const plan of plans) pm.expect(plan).to.include.all.keys('id', 'name', 'amount', 'currency');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "description": "Reads active plans from the Supabase-backed Subscription Service."
+      }
+    },
+    {
+      "name": "05 My Subscriptions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Subscriptions are returned as a JSON array', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/subscriptions",
+        "description": "Reads subscriptions owned by the authenticated account. An empty list is valid."
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+server:
+  address: 127.0.0.1
+  port: 8081
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: ${RF_USER_DB_URL:jdbc:postgresql://127.0.0.1:5432/recurringflex_users}
+    username: ${RF_USER_DB_USER:recurringflex_users}
+    password: ${RF_USER_DB_PASSWORD}
+  sql:
+    init:
+      mode: always
+  mvc:
+    problemdetails:
+      enabled: true
+eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${RF_EUREKA_URL:http://127.0.0.1:8761/eureka/}
+recurringflex:
+  jwt-secret: ${RF_JWT_SECRET}
+  admin-email: ${RF_ADMIN_EMAIL}
+  admin-password: ${RF_ADMIN_PASSWORD}

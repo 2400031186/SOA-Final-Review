@@ -1,0 +1,26 @@
+server:
+  address: 127.0.0.1
+  port: 8083
+spring:
+  application:
+    name: mock-payment-service
+  datasource:
+    url: ${RF_PAYMENT_DB_URL:jdbc:postgresql://127.0.0.1:5432/recurringflex_payments}
+    username: ${RF_PAYMENT_DB_USER:recurringflex_payments}
+    password: ${RF_PAYMENT_DB_PASSWORD}
+  sql:
+    init:
+      mode: always
+  mvc:
+    problemdetails:
+      enabled: true
+eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${RF_EUREKA_URL:http://127.0.0.1:8761/eureka/}
+recurringflex:
+  payment-secret: ${RF_PAYMENT_SECRET}

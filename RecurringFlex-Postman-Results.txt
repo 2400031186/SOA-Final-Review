@@ -1,0 +1,14 @@
+RecurringFlex Postman demo
+Run 28 Nov 2026, 3:06 am IST with the official Postman CLI
+Gateway http://127.0.0.1:8080
+Database Supabase project lwwrtlouixdvkcnjqszi
+
+Request            Method Path                    Response
+----------------------------------------------------------------------
+Gateway Health     GET   /actuator/health        200 OK
+Login              POST  /api/auth/login         200 OK
+My Profile         GET   /api/users/me           200 OK
+Available Plans    GET   /api/plans              200 OK
+My Subscriptions   GET   /api/subscriptions      200 OK
+
+5 requests returned 200 OK. All Postman assertions passed.
