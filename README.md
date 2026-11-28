@@ -142,3 +142,4 @@ The local start script enables the seeded **Quick Lifecycle Demo** plan, ID `000
 The Maven build runs the isolated subscription and payment tests. They cover ownership, activation, manual and scheduled renewal, expiry, cancellation, a lost payment response, and concurrent billing.
 
 With the stack running, execute `.\scripts\verify.ps1` from the RecurringFlex directory. It checks all four Eureka registrations, the gateway's Swagger definitions, JWT authentication and role restrictions, and the full lifecycle through the gateway. It creates four disposable user accounts and retires its test plan after the run. The local databases store the verification accounts and billing records.
+"# SOA-Final-Review" 
